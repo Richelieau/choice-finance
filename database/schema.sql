@@ -1,0 +1,14 @@
+CREATE TABLE roles (id INTEGER PRIMARY KEY, name TEXT NOT NULL, description TEXT);
+CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, password TEXT NOT NULL, role_id INTEGER NOT NULL REFERENCES roles(id));
+CREATE TABLE petty_cash (id INTEGER PRIMARY KEY AUTOINCREMENT, opening_balance REAL NOT NULL DEFAULT 0, updated_at TEXT);
+CREATE TABLE clients (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, contact TEXT, service_type TEXT, address TEXT);
+CREATE TABLE projects (id INTEGER PRIMARY KEY AUTOINCREMENT, project_name TEXT NOT NULL, contract_value REAL DEFAULT 0, received_funds REAL DEFAULT 0, choice_share REAL DEFAULT 0, status TEXT DEFAULT 'Berjalan');
+CREATE TABLE project_allocations (id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER NOT NULL REFERENCES projects(id), recipient TEXT, allocated_amount REAL DEFAULT 0, paid_amount REAL DEFAULT 0, status TEXT);
+CREATE TABLE transactions (id INTEGER PRIMARY KEY AUTOINCREMENT, transaction_date TEXT NOT NULL, type TEXT NOT NULL CHECK (type IN ('Masuk','Keluar')), category TEXT, description TEXT, amount REAL NOT NULL, funding_source TEXT DEFAULT 'Rekening', evidence TEXT, user_id INTEGER REFERENCES users(id), project_id INTEGER REFERENCES projects(id));
+CREATE TABLE invoices (id INTEGER PRIMARY KEY AUTOINCREMENT, client_id INTEGER NOT NULL REFERENCES clients(id), invoice_number TEXT, issue_date TEXT, due_date TEXT, total_amount REAL DEFAULT 0, paid_amount REAL DEFAULT 0, status TEXT DEFAULT 'Belum dibayar');
+CREATE TABLE invoice_payments (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER NOT NULL REFERENCES invoices(id), transaction_id INTEGER REFERENCES transactions(id), payment_date TEXT, amount REAL NOT NULL);
+CREATE TABLE employees (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, position TEXT, employment_status TEXT DEFAULT 'Aktif');
+CREATE TABLE payroll (id INTEGER PRIMARY KEY AUTOINCREMENT, employee_id INTEGER NOT NULL REFERENCES employees(id), period TEXT, basic_salary REAL DEFAULT 0, allowance REAL DEFAULT 0, deduction REAL DEFAULT 0, total_salary REAL DEFAULT 0, payment_status TEXT DEFAULT 'Belum dibayar');
+CREATE TABLE reimbursements (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id), purpose TEXT, amount REAL DEFAULT 0, submission_date TEXT, evidence TEXT, status TEXT DEFAULT 'Menunggu');
+CREATE TABLE payment_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id), recipient TEXT, purpose TEXT, amount REAL DEFAULT 0, supporting_document TEXT, status TEXT DEFAULT 'Menunggu');
+CREATE TABLE approvals (id INTEGER PRIMARY KEY AUTOINCREMENT, payment_request_id INTEGER NOT NULL REFERENCES payment_requests(id), approver_id INTEGER REFERENCES users(id), decision TEXT, notes TEXT, approval_date TEXT);

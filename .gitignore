@@ -1,0 +1,6 @@
+/database/*.sqlite
+/.env
+/vendor/
+.idea/
+.vscode/
+.DS_Store
